@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EWCPD — Early Warning Consumer Protection Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">E</div><div><b>EWCPD</b><small>Consumer Protection</small></div></div>
+    <nav>
+      <button class="nav-btn active" data-page="executive">◉ Executive</button>
+      <button class="nav-btn" data-page="analytics">▦ Analytics</button>
+      <button class="nav-btn" data-page="ews">⚠ Early Warning</button>
+      <button class="nav-btn" data-page="region">⌖ Geographic Risk</button>
+      <button class="nav-btn" data-page="education">◎ Education Priority</button>
+      <button class="nav-btn" data-page="decision">✓ Decision Support</button>
+      <button class="nav-btn" data-page="data">▤ Data</button>
+    </nav>
+    <div class="sidebar-note">Data source: <b>data/pengaduan.csv</b><br>Tambahkan data baru di CSV. Dashboard menghitung ulang saat Refresh.</div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div><h1 id="pageTitle">Executive Dashboard</h1><p id="subtitle">Early Warning Consumer Protection Dashboard — Sulawesi Tenggara</p></div>
+      <div class="actions"><button id="refreshBtn" class="btn">↻ Refresh Data</button></div>
+    </header>
+
+    <section class="filters">
+      <label>Tahun<select id="yearFilter"><option value="all">Semua Tahun</option></select></label>
+      <label>Sumber<select id="sourceFilter"><option value="all">Semua Sumber</option></select></label>
+      <label>Wilayah<select id="regionFilter"><option value="all">Semua Wilayah</option></select></label>
+      <label>Permasalahan<select id="issueFilter"><option value="all">Semua Permasalahan</option></select></label>
+    </section>
+
+    <div id="loading" class="loading">Membaca data/pengaduan.csv…</div>
+    <div id="error" class="error hidden"></div>
+
+    <section id="executive" class="page active">
+      <div class="kpis">
+        <article class="kpi"><span>Total Pengaduan</span><strong id="kTotal">-</strong></article>
+        <article class="kpi"><span>APPK</span><strong id="kAppk">-</strong></article>
+        <article class="kpi"><span>Walk-in</span><strong id="kWalk">-</strong></article>
+        <article class="kpi danger"><span>Wilayah HIGH</span><strong id="kHigh">-</strong></article>
+      </div>
+      <div class="grid two">
+        <article class="card"><div class="card-head"><h2>Tren Pengaduan</h2><span id="trendInfo"></span></div><div id="trendChart" class="chart"></div></article>
+        <article class="card"><div class="card-head"><h2>Early Warning Snapshot</h2><span id="ewsInfo"></span></div><div id="riskSnapshot"></div></article>
+      </div>
+      <div class="grid two">
+        <article class="card"><h2>Risk vs Volume — Mengapa EWS Tidak Hanya Melihat Jumlah</h2><div id="riskVolumeChart" class="risk-volume"></div><p class="muted">Sumbu X = jumlah pengaduan. Sumbu Y = Risk Score. Titik merah/oranye menunjukkan wilayah yang perlu perhatian lebih.</p></article>
+        <article class="card"><h2>Top Permasalahan</h2><div id="issueChart" class="chart"></div></article>
+        <article class="card"><h2>Wilayah Prioritas</h2><div id="regionChart" class="chart"></div></article>
+      </div>
+    </section>
+
+    <section id="analytics" class="page">
+      <div class="grid two">
+        <article class="card"><h2>Tren per Sumber</h2><div id="sourceTrend" class="chart"></div></article>
+        <article class="card"><h2>Top PUJK</h2><div id="pujkChart" class="chart"></div></article>
+      </div>
+      <article class="card"><h2>Permasalahan menurut Wilayah</h2><div id="regionIssueTable"></div></article>
+    </section>
+
+    <section id="ews" class="page">
+      <div class="hero-risk"><div><span>FINAL EWS — CURRENT RISK</span><strong id="overallRisk">-</strong></div><p>Volume 40% · Growth 30% · Persistence 20% · Trend 10%</p></div>
+      <div class="grid two">
+        <article class="card"><h2>Risk Score Wilayah</h2><div id="ewsRegionChart" class="chart"></div></article>
+        <article class="card"><h2>Komponen EWS</h2><div id="ewsComponents"></div></article>
+      </div>
+      <article class="card"><h2>Early Warning Alerts</h2><div id="alerts"></div></article>
+    </section>
+
+    <section id="region" class="page">
+      <article class="card"><div class="card-head"><h2>Geographic Risk — APPK</h2><span>Wilayah dihitung dari data APPK yang memiliki domisili</span></div><div id="regionTable"></div></article>
+    </section>
+
+    <section id="education" class="page">
+      <article class="card"><h2>Wilayah → Masalah → Tema Edukasi</h2><div id="educationTable"></div></article>
+    </section>
+
+    <section id="decision" class="page">
+      <div class="grid two"><article class="card"><h2>Decision Support</h2><div id="decisionList"></div></article><article class="card"><h2>Statistical Outlook</h2><div id="forecast"></div></article></div>
+    </section>
+
+    <section id="data" class="page">
+      <article class="card"><div class="card-head"><h2>Data Master</h2><span id="dataCount"></span></div><div class="table-wrap"><table><thead id="dataHead"></thead><tbody id="dataBody"></tbody></table></div></article>
+    </section>
+
+
+    <div id="riskModal" class="modal hidden">
+      <div class="modal-backdrop" id="riskModalBackdrop"></div>
+      <div class="risk-modal-card">
+        <button id="closeRiskModal" class="modal-close" aria-label="Tutup">×</button>
+        <div id="riskDetail"></div>
+      </div>
+    </div>
+
+    <footer>EWCPD Prototype · Data → Analytics → Early Warning → Education Priority → Decision Support</footer>
+  </main>
+  <script src="js/ews.js"></script>
+  <script src="js/decision.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
